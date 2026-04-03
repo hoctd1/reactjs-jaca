@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CButton,
@@ -15,8 +15,43 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked, cilUser } from '@coreui/icons'
+import authApi from 'src/api/authApi'
+import { useDispatch } from 'react-redux'
+import { buildMenuTree } from 'src/utils/MenuService'
 
 const Login = () => {
+  const [userName, setUserName] = useState('')
+  const [password, setPassword] = useState('')
+  const dispatch = useDispatch()
+
+  const handleLogin = async () => {
+    try {
+      console.log('Đang gửi yêu cầu đăng nhập với:', { userName, password })
+      const res = await authApi.login({ userName, password })
+      console.log(res, 'rét')
+      if (res.status === 200 && res.data?.accessToken) {
+        // SUCCESS
+        localStorage.setItem('token', res.data.accessToken)
+        const mappedMenus = buildMenuTree(res.data.menus)
+        dispatch({
+          type: 'set',
+          menus: mappedMenus,
+        })
+
+        localStorage.setItem('menus', JSON.stringify(mappedMenus))
+        // navigate dashboard
+        window.location.href = '/#/dashboard'
+      } else {
+        // FAIL (trường hợp backend trả 200 nhưng sai logic)
+        alert('Sai tài khoản hoặc mật khẩuuuuuu')
+      }
+      // localStorage.setItem('token', res.data.token)
+      // window.location.href = '/dashboard'
+    } catch (err) {
+      alert('Sai tài khoản hoặc mật khẩu')
+    }
+  }
+
   return (
     <div className="bg-body-tertiary min-vh-100 d-flex flex-row align-items-center">
       <CContainer>
@@ -32,7 +67,12 @@ const Login = () => {
                       <CInputGroupText>
                         <CIcon icon={cilUser} />
                       </CInputGroupText>
-                      <CFormInput placeholder="Username" autoComplete="username" />
+                      <CFormInput
+                        placeholder="userName"
+                        autoComplete="userName"
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                      />
                     </CInputGroup>
                     <CInputGroup className="mb-4">
                       <CInputGroupText>
@@ -42,11 +82,18 @@ const Login = () => {
                         type="password"
                         placeholder="Password"
                         autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                       />
                     </CInputGroup>
                     <CRow>
                       <CCol xs={6}>
-                        <CButton color="primary" className="px-4">
+                        <CButton
+                          type="button"
+                          color="primary"
+                          className="px-4"
+                          onClick={handleLogin}
+                        >
                           Login
                         </CButton>
                       </CCol>
@@ -63,10 +110,7 @@ const Login = () => {
                 <CCardBody className="text-center">
                   <div>
                     <h2>Sign up</h2>
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                      tempor incididunt ut labore et dolore magna aliqua.
-                    </p>
+                    <p> Đăng nhập siêu ứng dụng CMV by Hoctd bằng ReactJS tại đây.</p>
                     <Link to="/register">
                       <CButton color="primary" className="mt-3" active tabIndex={-1}>
                         Register Now!

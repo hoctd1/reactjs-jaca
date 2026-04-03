@@ -19,8 +19,9 @@
  * <Route path="*" element={<DefaultLayout />} />
  */
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/index'
+import { useDispatch } from 'react-redux'
 
 /**
  * DefaultLayout functional component
@@ -36,6 +37,13 @@ import { AppContent, AppSidebar, AppFooter, AppHeader } from '../components/inde
  * @returns {React.ReactElement} Complete application layout
  */
 const DefaultLayout = () => {
+  const dispatch = useDispatch()
+  useEffect(() => {
+    const menus = localStorage.getItem('menus')
+    if (menus) {
+      dispatch({ type: 'set', menus: JSON.parse(menus) })
+    }
+  }, [dispatch])
   return (
     <div>
       <AppSidebar />

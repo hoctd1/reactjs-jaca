@@ -56,7 +56,8 @@ const AppSidebar = () => {
   const dispatch = useDispatch()
   const unfoldable = useSelector((state) => state.sidebarUnfoldable)
   const sidebarShow = useSelector((state) => state.sidebarShow)
-
+  const menus = useSelector((state) => state.menus)
+  console.log(menus, 'menus sidebar')
   return (
     <CSidebar
       className="border-end"
@@ -79,7 +80,12 @@ const AppSidebar = () => {
           onClick={() => dispatch({ type: 'set', sidebarShow: false })}
         />
       </CSidebarHeader>
-      <AppSidebarNav items={navigation} />
+
+      {/*config cứng menu*/}
+      {/*<AppSidebarNav items={navigation} />*/}
+
+      {/*còn dưới đây là config menu động theo quyền*/}
+      <AppSidebarNav items={menus} />
       <CSidebarFooter className="border-top d-none d-lg-flex">
         <CSidebarToggler
           onClick={() => dispatch({ type: 'set', sidebarUnfoldable: !unfoldable })}
